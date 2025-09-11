@@ -1,0 +1,12 @@
+package edu.cit.sepulveda.kyle.campusequipmentloan.repository;
+
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.stereotype.Repository;
+import edu.cit.sepulveda.kyle.campusequipmentloan.entity.loanEntity;
+
+import edu.cit.sepulveda.kyle.campusequipmentloan.entity.studentEntity;
+@Repository
+public interface loanRepo extends JpaRepository<loanEntity, Long> {
+    int countByStudentAndStatus(studentEntity student, String status);
+
+}
