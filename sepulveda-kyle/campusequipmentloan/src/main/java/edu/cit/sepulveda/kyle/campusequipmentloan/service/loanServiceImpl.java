@@ -22,18 +22,14 @@ public class loanServiceImpl implements loanService {
     @Autowired
     private equipmentRepo equipmentRepo;
 
-    // ========== RULE 1 & 2 ==========
     @Override
     public loanEntity createLoan(loanEntity loan) {
-        studentEntity student = loan.getStudent();
 
-        int activeLoans = loanRepo.countByStudentAndStatus(student, "Borrowed");
-        if (activeLoans >= 2) {
-            throw new RuntimeException("Student already has 2 active loans.");
+        if (loan.getStartDate() == null) {
+            loan.setStartDate(LocalDate.now());
         }
+        loan.setDueDate(loan.getStartDate().plusDays(7));
 
-        loan.setStartDate(LocalDate.now());
-        loan.setDueDate(LocalDate.now().plusDays(7)); // 7-day loan
         loan.setStatus("Borrowed");
 
         equipmentEntity equipment = equipmentRepo.findById(loan.getEquipment().getEquipment_id())
@@ -46,22 +42,23 @@ public class loanServiceImpl implements loanService {
         return loanRepo.save(loan);
     }
 
-    // ========== RULE 3 & 4 ==========
     @Override
-    public loanEntity returnLoan(Long id) {
+    public loanEntity returnLoan(Long id, loanEntity loanDetails) {
         Optional<loanEntity> optionalLoan = loanRepo.findById(id);
         if (optionalLoan.isPresent()) {
             loanEntity existingLoan = optionalLoan.get();
-            LocalDate today = LocalDate.now();
 
-            existingLoan.setReturnDate(today);
+            LocalDate returnDate = loanDetails.getReturnDate() != null
+                    ? loanDetails.getReturnDate()
+                    : LocalDate.now();
+
+            existingLoan.setReturnDate(returnDate);
             existingLoan.setStatus("Returned");
 
-            // Check overdue
-            if (today.isAfter(existingLoan.getDueDate())) {
-                long daysLate = ChronoUnit.DAYS.between(existingLoan.getDueDate(), today);
+            if (returnDate.isAfter(existingLoan.getDueDate())) {
+                long daysLate = ChronoUnit.DAYS.between(existingLoan.getDueDate(), returnDate);
                 double penalty = calculatePenalty(daysLate);
-                existingLoan.setPenalty(penalty); // 💰 save penalty
+                existingLoan.setPenalty(penalty);
             } else {
                 existingLoan.setPenalty(0.0);
             }
@@ -78,19 +75,21 @@ public class loanServiceImpl implements loanService {
         return null;
     }
 
-    // Strategy Pattern (can add more penalty rules later)
+
     private double calculatePenalty(long daysLate) {
-        return daysLate * 50.0; // ₱50/day
+        return daysLate * 50.0;
     }
 
     @Override
     public List<loanEntity> getAllLoans() {
+
         return loanRepo.findAll();
     }
 
     @Override
     public loanEntity getLoanById(Long id) {
-        return loanRepo.findById(id).orElse(null);
+
+         return loanRepo.findById(id).orElse(null);
     }
 
     @Override

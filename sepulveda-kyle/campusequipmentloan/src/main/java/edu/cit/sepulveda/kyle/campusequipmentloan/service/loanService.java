@@ -7,7 +7,7 @@ public interface loanService {
     loanEntity createLoan(loanEntity loan);
     List<loanEntity> getAllLoans();
     loanEntity getLoanById(Long id);
-    loanEntity returnLoan(Long id);
+    loanEntity returnLoan(Long id, loanEntity loanDetails);
     loanEntity updateLoan(Long id, loanEntity loanDetails);
     void deleteLoan(Long id);
 }

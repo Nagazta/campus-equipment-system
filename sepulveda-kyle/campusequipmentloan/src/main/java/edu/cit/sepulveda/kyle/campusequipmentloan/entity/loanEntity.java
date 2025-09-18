@@ -24,6 +24,8 @@ public class loanEntity {
     private LocalDate returnDate;
 
     private String status;
+    @Transient
+    private String loanResponse;
 
 
     private double penalty;
@@ -53,4 +55,8 @@ public class loanEntity {
 
     public String getStatus() { return status; }
     public void setStatus(String status) { this.status = status; }
+
+    public String getLoanResponse() { return loanResponse; }
+
+    public void setLoanResponse(String loanResponse) { this.loanResponse = loanResponse; }
 }

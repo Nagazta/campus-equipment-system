@@ -4,8 +4,14 @@ import edu.cit.sepulveda.kyle.campusequipmentloan.entity.loanEntity;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
+import edu.cit.sepulveda.kyle.campusequipmentloan.entity.studentEntity;
+
 import edu.cit.sepulveda.kyle.campusequipmentloan.service.loanService;
 import edu.cit.sepulveda.kyle.campusequipmentloan.entity.loanEntity;
+import edu.cit.sepulveda.kyle.campusequipmentloan.repository.loanRepo;
+
+import edu.cit.sepulveda.kyle.campusequipmentloan.entity.equipmentEntity;
+import  edu.cit.sepulveda.kyle.campusequipmentloan.repository.equipmentRepo;
 
 import java.util.List;
 
@@ -15,18 +21,63 @@ import java.util.List;
 public class loanController {
     @Autowired
     private loanService loanService;
+    @Autowired
+    private loanRepo loanRepo;
+    @Autowired
+    private equipmentRepo equipmentRepo;
+
 
     @PostMapping("/loans")
-    public loanEntity createLoan(@RequestBody loanEntity loan) {
-        return loanService.createLoan(loan);
+    public Object createLoan(@RequestBody loanEntity loan) {
+        studentEntity student = loan.getStudent();
+        equipmentEntity equipment = loan.getEquipment();
+
+        int activeLoans = loanRepo.countByStudentAndStatus(student, "Borrowed");
+
+        if (activeLoans >= 2) {
+            return new Object() {
+                public final String message = "Student already has 2 active loans.";
+            };
+        }
+
+        boolean alreadyBorrowed = loanRepo.existsByStudentAndEquipmentAndStatus(
+                student, loan.getEquipment(), "Borrowed"
+        );
+
+        if (alreadyBorrowed) {
+            return new Object() {
+                public final String message = "Student already borrowed this equipment.";
+            };
+        }
+        equipmentEntity dbEquipment = equipmentRepo.findById(equipment.getEquipment_id())
+                .orElse(null);
+
+        if (dbEquipment == null) {
+            return new Object() {
+                public final String message = "Equipment not found.";
+            };
+        }
+
+        loanEntity createdLoan = loanService.createLoan(loan);
+        return createdLoan;
     }
+
 
     @PostMapping("/loans/{id}/return")
-    public loanEntity returnLoan(@PathVariable Long id) {
-        return loanService.returnLoan(id);
+    public Object returnLoan(@PathVariable Long id, @RequestBody loanEntity loanDetails) {
+        loanEntity returnedLoan = loanService.returnLoan(id, loanDetails);
+
+        if (returnedLoan == null) {
+            return new Object() {
+                public final String message = "No loan exists";
+            };
+        }
+
+        return returnedLoan;
     }
 
-    @GetMapping("/loans")
+
+    @GetMapping("/AllLoans")
     public List<loanEntity> getAllLoans() {
         return loanService.getAllLoans();
     }
