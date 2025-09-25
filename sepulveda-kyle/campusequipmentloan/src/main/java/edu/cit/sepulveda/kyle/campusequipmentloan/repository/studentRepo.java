@@ -6,4 +6,5 @@ import org.springframework.stereotype.Repository;
 import edu.cit.sepulveda.kyle.campusequipmentloan.entity.studentEntity;
 @Repository
 public interface studentRepo extends JpaRepository<studentEntity, Long> {
+    studentEntity findByEmail(String email);
 }

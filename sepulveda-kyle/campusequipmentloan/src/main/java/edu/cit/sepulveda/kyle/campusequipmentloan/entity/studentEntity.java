@@ -11,6 +11,7 @@ public class studentEntity {
     private int studentNo;
     private String name;
     private  String email;
+    private String password;
 
     public studentEntity(){
 
@@ -44,5 +45,13 @@ public class studentEntity {
 
     public int getStudentNo(){
         return  studentNo;
+    }
+
+    public String getPassword() {
+        return password;
+    }
+
+    public void setPassword(String password) {
+        this.password = password;
     }
 }
